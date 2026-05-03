@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Stress Detector | DSP Project</title>
+    <!-- Google Fonts: Inter for UI, Orbitron for futuristic numbers -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="logo">
+                <span class="pulse-dot"></span>
+                <h1>NeuroVocal Analytics</h1>
+            </div>
+            <div class="system-status">DSP Engine: <span class="status-indicator online">ONLINE</span></div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Sidebar: Controls & Classification -->
+            <aside class="sidebar-panel glass-panel">
+                <section class="controls-section">
+                    <h2>Input Source</h2>
+                    <div class="button-group">
+                        <button id="btn-mic" class="cyber-btn primary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                            Live Mic
+                        </button>
+                        <button id="btn-stop" class="cyber-btn danger" disabled>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                            Stop
+                        </button>
+                    </div>
+                    <div class="file-upload">
+                        <label for="audio-upload" class="cyber-btn outline w-100">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            Upload Audio File
+                        </label>
+                        <input type="file" id="audio-upload" accept="audio/*" hidden>
+                    </div>
+                </section>
+
+                <section class="stress-meter-section">
+                    <h2>Stress Classification</h2>
+                    <div class="gauge-container">
+                        <svg class="circular-chart" viewBox="0 0 36 36">
+                            <path class="circle-bg"
+                              d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path class="circle"
+                              id="stress-gauge-path"
+                              stroke-dasharray="0, 100"
+                              d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <text x="18" y="16.5" class="percentage" id="stress-percentage">0%</text>
+                            <text x="18" y="22" class="gauge-label" id="stress-label">Waiting...</text>
+                        </svg>
+                    </div>
+                    <div class="emotion-indicator">
+                        <span>Current State:</span>
+                        <strong id="emotion-text" class="glow-text">Neutral</strong>
+                    </div>
+                </section>
+
+                <section class="ai-suggestions">
+                    <h2>AI Diagnostics</h2>
+                    <ul id="suggestion-list">
+                        <li>Awaiting vocal input to generate suggestions...</li>
+                    </ul>
+                </section>
+            </aside>
+
+            <!-- Center Panel: Visualizations -->
+            <section class="visualization-panel">
+                <div class="canvas-wrapper glass-panel">
+                    <div class="panel-header">
+                        <h2>Time Domain (Waveform)</h2>
+                        <span class="badge">Raw Signal</span>
+                    </div>
+                    <canvas id="waveform-canvas"></canvas>
+                </div>
+
+                <div class="canvas-wrapper glass-panel">
+                    <div class="panel-header">
+                        <h2>Frequency Domain (Spectrogram)</h2>
+                        <span class="badge">FFT Bins</span>
+                    </div>
+                    <canvas id="spectrogram-canvas"></canvas>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card glass-panel">
+                        <h3>Jitter (Freq Instability)</h3>
+                        <div class="metric-value orbitron" id="jitter-val">0.00%</div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <h3>Shimmer (Amp Instability)</h3>
+                        <div class="metric-value orbitron" id="shimmer-val">0.00%</div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <h3>Pitch (F0)</h3>
+                        <div class="metric-value orbitron" id="pitch-val">0 Hz</div>
+                    </div>
+                    <div class="metric-card glass-panel">
+                        <h3>Speech Ratio</h3>
+                        <div class="metric-value orbitron" id="energy-val">0.00%</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Panel: Charts -->
+            <aside class="charts-panel glass-panel">
+                 <div class="panel-header">
+                    <h2>Real-time Metrics</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="metrics-chart"></canvas>
+                </div>
+                
+                <div class="history-section">
+                    <h2>Session History</h2>
+                    <ul id="history-list">
+                        <!-- History items injected here -->
+                    </ul>
+                    <button id="btn-report" class="cyber-btn outline small mt-10">Download Report</button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/audioProcessor.js"></script>
+    <script src="js/uiRenderer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
